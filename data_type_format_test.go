@@ -7,12 +7,14 @@ import (
 	"github.com/MarkRosemaker/openapi"
 )
 
-const validFormats = `"int32", "int64", "uint", "uint32", "uint64", "float", "double", "byte", "binary", "date", "date-basic", "date-time", "date-time-ms", "duration", "email", "password", "uuid", "uri", "uriref", "zip-code", "ipv4", "ipv6"`
+const validFormats = `"int32", "int64", "uint", "uint32", "uint64", "float", "double", "byte", "binary", "date", "date-basic", "date-time", "date-time-ms", "duration", "email", "password", "uuid", "uri", "uriref", "iri", "zip-code", "ipv4", "ipv6"`
 
 func TestFormat(t *testing.T) {
-	// test a valid data type format
-	if err := openapi.FormatDateTime.Validate(); err != nil {
-		t.Fatal(err)
+	// test valid data type formats
+	for _, f := range []openapi.Format{openapi.FormatDateTime, openapi.FormatIRI} {
+		if err := f.Validate(); err != nil {
+			t.Fatal(err)
+		}
 	}
 
 	// test an invalid data type format
