@@ -7,7 +7,7 @@ github.com/MarkRosemaker/errpath
 # github.com/MarkRosemaker/json2yaml v0.0.0-20261204161427-cf0ccbe8a6a1
 ## explicit; go 1.27
 github.com/MarkRosemaker/json2yaml
-# github.com/MarkRosemaker/jsonutil v0.0.0-20261204161428-cf407c45971b
+# github.com/MarkRosemaker/jsonutil v0.0.0-20261205095322-562982afae43
 ## explicit; go 1.27
 github.com/MarkRosemaker/jsonutil
 # github.com/MarkRosemaker/ordmap v0.0.0-20261205050244-8ecf31dfc1f8
