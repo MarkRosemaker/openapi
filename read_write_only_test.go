@@ -1,7 +1,6 @@
 package openapi_test
 
 import (
-	"encoding/json/v2"
 	"strings"
 	"testing"
 
@@ -24,12 +23,12 @@ func TestSchema_ReadOnlyWriteOnly(t *testing.T) {
 		t.Errorf("got id %+v and password %+v", props["id"], props["password"])
 	}
 
-	out, err := json.Marshal(doc)
+	out, err := doc.ToJSON()
 	if err != nil {
 		t.Fatal(err)
 	}
 
-	for _, want := range []string{`"readOnly":true`, `"writeOnly":true`} {
+	for _, want := range []string{`"readOnly": true`, `"writeOnly": true`} {
 		if !strings.Contains(string(out), want) {
 			t.Errorf("%s lost in %s", want, out)
 		}
