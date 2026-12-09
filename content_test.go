@@ -23,6 +23,8 @@ func TestContent_Validate_Error(t *testing.T) {
 		}, `["application/json"].schema.required is invalid: only valid for object type, got string`},
 	} {
 		t.Run(tc.err, func(t *testing.T) {
+			t.Parallel()
+
 			if err := tc.c.Validate(); err == nil || err.Error() != tc.err {
 				t.Fatalf("expected %q, got %q", tc.err, err)
 			}

@@ -69,6 +69,8 @@ func TestOperation_Validate_Error(t *testing.T) {
 		}, `responses["500"]: single response must be a successful response`},
 	} {
 		t.Run(tc.err, func(t *testing.T) {
+			t.Parallel()
+
 			if err := tc.op.Validate(); err == nil {
 				t.Fatal("expected error")
 			} else if err.Error() != tc.err {

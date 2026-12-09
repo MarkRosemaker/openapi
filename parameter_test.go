@@ -116,6 +116,8 @@ func TestParameter_Validate_Error(t *testing.T) {
 		}, `examples["foo"]: value and externalValue are mutually exclusive`},
 	} {
 		t.Run(tc.err, func(t *testing.T) {
+			t.Parallel()
+
 			if err := tc.p.Validate(); err == nil || err.Error() != tc.err {
 				t.Fatalf("want: %s, got: %s", tc.err, err)
 			}

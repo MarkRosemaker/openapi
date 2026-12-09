@@ -189,6 +189,8 @@ func TestResolve(t *testing.T) {
 		}`,
 	} {
 		t.Run(fmt.Sprintf("#%d", i), func(t *testing.T) {
+			t.Parallel()
+
 			data := fmt.Appendf(nil,
 				`{
 "openapi": "3.1.0",
@@ -198,6 +200,8 @@ func TestResolve(t *testing.T) {
 },%s}`, data)
 
 			t.Run("from data", func(t *testing.T) {
+				t.Parallel()
+
 				doc, err := openapi.LoadFromData(data)
 				if err != nil {
 					t.Fatalf("load from data: %v", err)
@@ -209,6 +213,8 @@ func TestResolve(t *testing.T) {
 			})
 
 			t.Run("from reader", func(t *testing.T) {
+				t.Parallel()
+
 				doc, err := openapi.LoadFromReader(bytes.NewReader(data))
 				if err != nil {
 					t.Fatalf("load from data: %v", err)
@@ -220,6 +226,8 @@ func TestResolve(t *testing.T) {
 			})
 
 			t.Run("from file", func(t *testing.T) {
+				t.Parallel()
+
 				path := filepath.Join(t.TempDir(), "test.json")
 				if err := os.WriteFile(path, data, 0o644); err != nil {
 					t.Fatalf("write file: %v", err)
@@ -343,18 +351,24 @@ func TestResolve_Error(t *testing.T) {
 		data := []byte(tc.in)
 
 		t.Run("from data", func(t *testing.T) {
+			t.Parallel()
+
 			if _, err := openapi.LoadFromData(data); err == nil || err.Error() != tc.err {
 				t.Fatalf("expected error: %s, got: %v", tc.err, err)
 			}
 		})
 
 		t.Run("from reader", func(t *testing.T) {
+			t.Parallel()
+
 			if _, err := openapi.LoadFromReader(bytes.NewReader(data)); err == nil || err.Error() != tc.err {
 				t.Fatalf("expected error: %q, got: %v", tc.err, err)
 			}
 		})
 
 		t.Run("from file", func(t *testing.T) {
+			t.Parallel()
+
 			path := filepath.Join(t.TempDir(), "test.json")
 			if err := os.WriteFile(path, data, 0o644); err != nil {
 				t.Fatalf("write file: %v", err)

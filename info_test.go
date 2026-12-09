@@ -11,6 +11,8 @@ func TestInfo_Validate(t *testing.T) {
 	t.Parallel()
 
 	t.Run("empty", func(t *testing.T) {
+		t.Parallel()
+
 		i := openapi.Info{}
 		if err := i.Validate(); err == nil {
 			t.Fatal("expected error")
@@ -20,6 +22,8 @@ func TestInfo_Validate(t *testing.T) {
 	})
 
 	t.Run("no version", func(t *testing.T) {
+		t.Parallel()
+
 		i := openapi.Info{Title: "Sample Pet Store App"}
 		if err := i.Validate(); err == nil {
 			t.Fatal("expected error")
@@ -29,6 +33,8 @@ func TestInfo_Validate(t *testing.T) {
 	})
 
 	t.Run("valid", func(t *testing.T) {
+		t.Parallel()
+
 		i := openapi.Info{Title: "Sample Pet Store App", Version: "1.0.1"}
 		if err := i.Validate(); err != nil {
 			t.Fatal(err)
@@ -36,6 +42,8 @@ func TestInfo_Validate(t *testing.T) {
 	})
 
 	t.Run("fix TOS URL", func(t *testing.T) {
+		t.Parallel()
+
 		i := openapi.Info{
 			Title:          "Sample Pet Store App",
 			TermsOfService: &url.URL{Host: "example.com"},
@@ -52,6 +60,8 @@ func TestInfo_Validate(t *testing.T) {
 	})
 
 	t.Run("invalid contact", func(t *testing.T) {
+		t.Parallel()
+
 		i := openapi.Info{
 			Title:   "Sample Pet Store App",
 			Contact: &openapi.Contact{Email: "foo"},
@@ -66,6 +76,8 @@ func TestInfo_Validate(t *testing.T) {
 	})
 
 	t.Run("invalid license", func(t *testing.T) {
+		t.Parallel()
+
 		i := openapi.Info{
 			Title:   "Sample Pet Store App",
 			License: &openapi.License{},
@@ -80,6 +92,8 @@ func TestInfo_Validate(t *testing.T) {
 	})
 
 	t.Run("invalid extension", func(t *testing.T) {
+		t.Parallel()
+
 		i := openapi.Info{
 			Title:      "Sample Pet Store App",
 			Version:    "1.0.1",
