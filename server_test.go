@@ -10,6 +10,8 @@ func TestServer_Validate(t *testing.T) {
 	t.Parallel()
 
 	t.Run("empty", func(t *testing.T) {
+		t.Parallel()
+
 		s := openapi.Server{}
 		if err := s.Validate(); err == nil {
 			t.Fatal("expected error")
@@ -19,6 +21,8 @@ func TestServer_Validate(t *testing.T) {
 	})
 
 	t.Run("invalid variables", func(t *testing.T) {
+		t.Parallel()
+
 		s := openapi.Server{URL: "example.com/{foo}/bar", Variables: openapi.ServerVariables{
 			"baz": &openapi.ServerVariable{Default: "mydefault", Enum: []string{"enum1", "enum2"}},
 		}}

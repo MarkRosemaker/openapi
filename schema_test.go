@@ -80,6 +80,8 @@ func TestSchema_Validate(t *testing.T) {
 		{Type: openapi.TypeArray, PrefixItems: openapi.SchemaList{str, num}, Items: str},
 	} {
 		t.Run(fmt.Sprintf("#%d", i), func(t *testing.T) {
+			t.Parallel()
+
 			if err := tc.Validate(); err != nil {
 				t.Fatal(err)
 			}
@@ -385,6 +387,8 @@ func TestSchema_Validate_Error(t *testing.T) {
 		}, `propertyNames.maxLength is invalid: only valid for string type, got integer`},
 	} {
 		t.Run(tc.err, func(t *testing.T) {
+			t.Parallel()
+
 			if err := tc.s.Validate(); err == nil || err.Error() != tc.err {
 				t.Fatalf("want: %s, got: %s", tc.err, err)
 			}

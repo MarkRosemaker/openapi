@@ -13,6 +13,8 @@ func TestStatusCode_Validate(t *testing.T) {
 		"200", "2XX", "default",
 	} {
 		t.Run(string(tc), func(t *testing.T) {
+			t.Parallel()
+
 			if err := tc.Validate(); err != nil {
 				t.Fatal(err)
 			}
@@ -31,6 +33,8 @@ func TestStatusCode_Validate_Error(t *testing.T) {
 		{"600", `invalid status code "600"`},
 	} {
 		t.Run(tc.err, func(t *testing.T) {
+			t.Parallel()
+
 			if err := tc.s.Validate(); err == nil || err.Error() != tc.err {
 				t.Fatalf("want: %s, got: %s", tc.err, err)
 			}
@@ -72,6 +76,8 @@ func TestStatusCode(t *testing.T) {
 		{"default", ""},
 	} {
 		t.Run(string(tc.sc), func(t *testing.T) {
+			t.Parallel()
+
 			if got := tc.sc.StatusText(); got != tc.exp {
 				t.Fatalf("want: %s, got: %s", tc.exp, got)
 			}

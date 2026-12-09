@@ -24,6 +24,8 @@ func TestRef_UnmarshalJSONV2(t *testing.T) {
 	t.Parallel()
 
 	t.Run("reference", func(t *testing.T) {
+		t.Parallel()
+
 		if err := json.Unmarshal([]byte(`{"$ref":"#/components/schemas/Pet"`), &refEmptyStruct{}, jsonOpts); err == nil {
 			t.Fatal("expected error, got nil")
 		} else if synErr, ok := errors.AsType[*jsontext.SyntacticError](err); !ok {
@@ -35,7 +37,9 @@ func TestRef_UnmarshalJSONV2(t *testing.T) {
 	})
 
 	t.Run("object", func(t *testing.T) {
-		if err := json.Unmarshal([]byte([]byte(`{"foo":"bar"}`)), &refEmptyStruct{}, jsonOpts); err == nil {
+		t.Parallel()
+
+		if err := json.Unmarshal([]byte(`{"foo":"bar"}`), &refEmptyStruct{}, jsonOpts); err == nil {
 			t.Fatal("expected error, got nil")
 		} else if semErr, ok := errors.AsType[*json.SemanticError](err); !ok {
 			t.Fatalf("want: *json.SemanticError, got: %T", err)

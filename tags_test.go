@@ -25,6 +25,8 @@ func TestTags_Validate_Error(t *testing.T) {
 		}}, `[0].foo: unknown field or extension without "x-" prefix`},
 	} {
 		t.Run(tc.err, func(t *testing.T) {
+			t.Parallel()
+
 			if err := tc.t.Validate(); err == nil || err.Error() != tc.err {
 				t.Fatalf("want: %s, got: %s", tc.err, err)
 			}

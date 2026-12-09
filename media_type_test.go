@@ -31,6 +31,8 @@ func TestMediaType_Validate_Error(t *testing.T) {
 		}, `foo: ` + openapi.ErrUnknownField.Error()},
 	} {
 		t.Run(tc.err, func(t *testing.T) {
+			t.Parallel()
+
 			if err := tc.mt.Validate(); err == nil {
 				t.Fatal("expected error")
 			} else if err.Error() != tc.err {

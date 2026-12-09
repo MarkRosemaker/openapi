@@ -39,6 +39,8 @@ func TestPathItem_Validate_Error(t *testing.T) {
 		}, `TRACE.servers[0].url is required`},
 	} {
 		t.Run(tc.err, func(t *testing.T) {
+			t.Parallel()
+
 			if err := tc.p.Validate(); err == nil || err.Error() != tc.err {
 				t.Fatalf("want: %s, got: %s", tc.err, err)
 			}

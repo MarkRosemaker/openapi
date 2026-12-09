@@ -56,6 +56,8 @@ func TestServerVariables_Validate(t *testing.T) {
 	t.Parallel()
 
 	t.Run("nil", func(t *testing.T) {
+		t.Parallel()
+
 		var sv ServerVariables
 		if err := sv.Validate(); err != nil {
 			t.Fatal(err)
@@ -63,6 +65,8 @@ func TestServerVariables_Validate(t *testing.T) {
 	})
 
 	t.Run("empty", func(t *testing.T) {
+		t.Parallel()
+
 		sv := ServerVariables{}
 		if err := sv.Validate(); err != nil {
 			t.Fatal(err)
@@ -70,6 +74,8 @@ func TestServerVariables_Validate(t *testing.T) {
 	})
 
 	t.Run("empty enum array", func(t *testing.T) {
+		t.Parallel()
+
 		sv := ServerVariables{"default": &ServerVariable{Enum: []string{}, idx: 1}}
 		if err := sv.Validate(); err == nil {
 			t.Fatal("expected error")

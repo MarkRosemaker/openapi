@@ -20,6 +20,8 @@ func TestExtensions_valid(t *testing.T) {
 	t.Parallel()
 
 	t.Run("nil", func(t *testing.T) {
+		t.Parallel()
+
 		ext := Extensions(nil)
 		if err := validateExtensions(ext); err != nil {
 			t.Fatal(err)
@@ -27,14 +29,18 @@ func TestExtensions_valid(t *testing.T) {
 	})
 
 	t.Run("empty", func(t *testing.T) {
-		ext := Extensions(jsontext.Value{})
+		t.Parallel()
+
+		ext := Extensions{}
 		if err := validateExtensions(ext); err != nil {
 			t.Fatal(err)
 		}
 	})
 
 	t.Run("empty JSON", func(t *testing.T) {
-		ext := Extensions(jsontext.Value{'{', '}'})
+		t.Parallel()
+
+		ext := Extensions{'{', '}'}
 		if err := validateExtensions(ext); err != nil {
 			t.Fatal(err)
 		}
@@ -45,6 +51,8 @@ func TestExtensions_invalid(t *testing.T) {
 	t.Parallel()
 
 	t.Run("does not start with x-", func(t *testing.T) {
+		t.Parallel()
+
 		ext := Extensions([]byte(`{"bar":true,"x-baz":42}`))
 		if err := validateExtensions(ext); err == nil {
 			t.Fatal("expected error")
@@ -54,6 +62,8 @@ func TestExtensions_invalid(t *testing.T) {
 	})
 
 	t.Run("invalid JSON", func(t *testing.T) {
+		t.Parallel()
+
 		if err := validateExtensions(Extensions([]byte(`{"x-bar":true,"x-baz":42`))); err == nil {
 			t.Fatal("expected error, got nil")
 		} else if synErr, ok := errors.AsType[*jsontext.SyntacticError](err); !ok {

@@ -15,6 +15,8 @@ func TestParsedPath(t *testing.T) {
 		"/2.0/repositories/{username}/{slug}",
 	} {
 		t.Run(string(path), func(t *testing.T) {
+			t.Parallel()
+
 			pp := path.Parse()
 
 			if pp.String() != string(path) {

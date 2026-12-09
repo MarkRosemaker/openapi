@@ -30,6 +30,8 @@ func TestResponse_Validate_Error(t *testing.T) {
 		}, `links.address: operationRef or operationId must be set`},
 	} {
 		t.Run(tc.err, func(t *testing.T) {
+			t.Parallel()
+
 			if err := tc.p.Validate(); err == nil || err.Error() != tc.err {
 				t.Fatalf("expected: %s, got: %s", tc.err, err)
 			}

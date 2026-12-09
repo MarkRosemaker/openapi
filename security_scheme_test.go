@@ -76,6 +76,8 @@ func TestSecurityScheme_Validate_Error(t *testing.T) {
 		},
 	} {
 		t.Run(tc.err, func(t *testing.T) {
+			t.Parallel()
+
 			if err := tc.ss.Validate(); err == nil || err.Error() != tc.err {
 				t.Fatalf("want: %s, got: %s", tc.err, err)
 			}

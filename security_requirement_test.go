@@ -16,6 +16,8 @@ func TestSecurityRequirement_Validate_Error(t *testing.T) {
 		{openapi.SecurityRequirement{"foo": nil}, `["foo"]: list may be empty but must not be nil`},
 	} {
 		t.Run(tc.err, func(t *testing.T) {
+			t.Parallel()
+
 			if err := tc.s.Validate(); err == nil || err.Error() != tc.err {
 				t.Fatalf("want: %s, got: %s", tc.err, err)
 			}

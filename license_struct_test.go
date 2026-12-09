@@ -10,6 +10,8 @@ func TestLicense_Validate(t *testing.T) {
 	t.Parallel()
 
 	t.Run("empty", func(t *testing.T) {
+		t.Parallel()
+
 		l := openapi.License{}
 		if err := l.Validate(); err == nil {
 			t.Fatal("expected error")
@@ -19,6 +21,8 @@ func TestLicense_Validate(t *testing.T) {
 	})
 
 	t.Run("valid", func(t *testing.T) {
+		t.Parallel()
+
 		l := openapi.License{Name: "Apache 2.0"}
 		if err := l.Validate(); err != nil {
 			t.Fatal(err)
@@ -26,6 +30,8 @@ func TestLicense_Validate(t *testing.T) {
 	})
 
 	t.Run("both URL and identifier", func(t *testing.T) {
+		t.Parallel()
+
 		l := openapi.License{
 			Name:       "Apache 2.0",
 			Identifier: "Apache-2.0",
@@ -39,6 +45,8 @@ func TestLicense_Validate(t *testing.T) {
 	})
 
 	t.Run("invalid extension", func(t *testing.T) {
+		t.Parallel()
+
 		l := openapi.License{
 			Name:       "Apache 2.0",
 			Extensions: openapi.Extensions(`{"foo":"bar"}`),

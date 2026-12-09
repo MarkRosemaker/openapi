@@ -19,6 +19,8 @@ func TestRequestBodies_Validate_Error(t *testing.T) {
 		},
 	} {
 		t.Run(tc.err, func(t *testing.T) {
+			t.Parallel()
+
 			if err := tc.in.Validate(); err == nil || err.Error() != tc.err {
 				t.Fatalf("want: %s, got: %v", tc.err, err)
 			}

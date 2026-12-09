@@ -23,6 +23,8 @@ func TestRequestBody_Validate_Error(t *testing.T) {
 		}, "foo: " + openapi.ErrUnknownField.Error()},
 	} {
 		t.Run(tc.err, func(t *testing.T) {
+			t.Parallel()
+
 			if err := tc.p.Validate(); err == nil || err.Error() != tc.err {
 				t.Fatalf("expected %q, got %q", tc.err, err)
 			}

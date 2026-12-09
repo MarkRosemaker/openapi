@@ -53,6 +53,8 @@ func TestLoadFromFile_Error(t *testing.T) {
 	t.Parallel()
 
 	t.Run("missing file", func(t *testing.T) {
+		t.Parallel()
+
 		if _, err := openapi.LoadFromFile("missing.yaml"); err == nil {
 			t.Fatal("expected error")
 		} else if want := "open missing.yaml: no such file or directory"; err.Error() != want {
@@ -61,6 +63,8 @@ func TestLoadFromFile_Error(t *testing.T) {
 	})
 
 	t.Run("invalid extension", func(t *testing.T) {
+		t.Parallel()
+
 		if _, err := openapi.LoadFromFile("testdata/invalid.txt"); err == nil {
 			t.Fatal("expected error")
 		} else if want := "unsupported file extension: .txt"; err.Error() != want {

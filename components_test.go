@@ -92,6 +92,8 @@ func TestComponents_Validate_Error(t *testing.T) {
 		}, `foo: unknown field or extension without "x-" prefix`},
 	} {
 		t.Run(tc.err, func(t *testing.T) {
+			t.Parallel()
+
 			if err := tc.c.Validate(); err == nil || err.Error() != tc.err {
 				t.Fatalf("want: %s, got: %s", tc.err, err)
 			}
