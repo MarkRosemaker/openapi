@@ -42,6 +42,9 @@ const (
 	// FormatDateTimeMs represents a date-time written as an integer of unix milliseconds, such as 1795464914000. It is
 	// not one of JSON Schema's formats, but some APIs write a time this way.
 	FormatDateTimeMs Format = "date-time-ms"
+	// FormatDateTimeS represents a date-time written as an integer of unix seconds, such as 1795464914. It is not one
+	// of JSON Schema's formats, but some APIs write a time this way.
+	FormatDateTimeS Format = "date-time-s"
 	// FormatDuration represents a duration.
 	FormatDuration Format = "duration"
 	// FormatDurationMs represents a duration written as an integer of milliseconds, such as 10000 for ten seconds. It
@@ -73,7 +76,7 @@ var allFormats = []Format{
 	FormatUint, FormatUint32, FormatUint64,
 	FormatFloat, FormatDouble,
 	FormatByte, FormatBinary,
-	FormatDate, FormatDateBasic, FormatDateTime, FormatDateTimeMs, FormatDuration, FormatDurationMs,
+	FormatDate, FormatDateBasic, FormatDateTime, FormatDateTimeMs, FormatDateTimeS, FormatDuration, FormatDurationMs,
 	FormatEmail, FormatPassword,
 	FormatUUID,
 	FormatURI, FormatURIRef, FormatIRI, FormatZipCode,
