@@ -73,6 +73,8 @@ func TestStatusCode(t *testing.T) {
 		{"2XX", ""},
 		{"404", "Not Found"},
 		{"418", "I'm a teapot"},
+		{"456", "Quota Exceeded"},
+		{"529", "The Service Is Overloaded"},
 		{"default", ""},
 	} {
 		t.Run(string(tc.sc), func(t *testing.T) {
