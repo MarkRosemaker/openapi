@@ -4,8 +4,8 @@ github.com/MarkRosemaker/errpath v0.0.0-20261220170445-235a69f00447 h1:sBuOvoUda
 github.com/MarkRosemaker/errpath v0.0.0-20261220170445-235a69f00447/go.mod h1:B/7gFmUBRePXv7rWbghypv+cMqp0+rrXczHyN0In6LQ=
 github.com/MarkRosemaker/json2yaml v0.0.0-20261220170510-bd81f762740f h1:KJPlogjL0s6ZYb3ERHfssKiDt7hAfmMHRYVZyapA/qI=
 github.com/MarkRosemaker/json2yaml v0.0.0-20261220170510-bd81f762740f/go.mod h1:eUwIjjooIESK1Ymw4bbMdSDF6feAblyZjxyoo5o/W6U=
-github.com/MarkRosemaker/jsonutil v0.0.0-20261220170501-67f0b7a66b51 h1:JJ9xzW0bCulqDKMvH0cM3QxoNn7cxe299hUSHLPqEFo=
-github.com/MarkRosemaker/jsonutil v0.0.0-20261220170501-67f0b7a66b51/go.mod h1:SzjJlgYFlzpbFGvUUoQgfEsWlbai63bvhDPK8J0MNYM=
+github.com/MarkRosemaker/jsonutil v0.0.0-20261221050414-7042fbba41ad h1:/+9A9Vay+MIbpaJHKYXTozuVEviWl686zFQzQWui8OY=
+github.com/MarkRosemaker/jsonutil v0.0.0-20261221050414-7042fbba41ad/go.mod h1:SzjJlgYFlzpbFGvUUoQgfEsWlbai63bvhDPK8J0MNYM=
 github.com/MarkRosemaker/ordmap v0.0.0-20261220170759-6458493e0052 h1:kPq7gI4K538wyvg/D+v9UW2ZSxMgH9nothI1qx3D+No=
 github.com/MarkRosemaker/ordmap v0.0.0-20261220170759-6458493e0052/go.mod h1:XuVgivpX5RG7dHhv18eDfssL6qHsz/r00tOBI8ohKRo=
 github.com/MarkRosemaker/yaml v0.0.0-20261220170810-dfa0021c173e h1:Rv02qRUxYy+xU+1mLpswbz8AGnn7oZKb+88NSwHdNRc=
