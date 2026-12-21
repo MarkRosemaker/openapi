@@ -13,6 +13,6 @@ require (
 require (
 	cloud.google.com/go v0.123.0 // indirect
 	github.com/MarkRosemaker/json2yaml v0.0.0-20261220170510-bd81f762740f // indirect
-	github.com/MarkRosemaker/yaml2json v0.0.0-20261220170500-74ebefa3822c // indirect
+	github.com/MarkRosemaker/yaml2json v0.0.0-20261221122835-f9caa92aa6fc // indirect
 	gopkg.in/yaml.v3 v3.0.1 // indirect
 )

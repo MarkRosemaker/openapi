@@ -16,7 +16,7 @@ github.com/MarkRosemaker/ordmap
 # github.com/MarkRosemaker/yaml v0.0.0-20261220170810-dfa0021c173e
 ## explicit; go 1.27
 github.com/MarkRosemaker/yaml
-# github.com/MarkRosemaker/yaml2json v0.0.0-20261220170500-74ebefa3822c
+# github.com/MarkRosemaker/yaml2json v0.0.0-20261221122835-f9caa92aa6fc
 ## explicit; go 1.27
 github.com/MarkRosemaker/yaml2json
 # github.com/go-api-libs/types v0.0.0-20261220170451-2c206d05e9d8
