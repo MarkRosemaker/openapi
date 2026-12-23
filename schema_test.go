@@ -120,9 +120,13 @@ func TestSchema_Validate_Error(t *testing.T) {
 			Format: openapi.FormatDuration,
 		}, `format ("duration") is invalid: only valid for integer or string type, got boolean`},
 		{openapi.Schema{
-			Type:   openapi.TypeString,
+			Type:   openapi.TypeBoolean,
 			Format: openapi.FormatDateTimeMs,
-		}, `format ("date-time-ms") is invalid: only valid for integer type, got string`},
+		}, `format ("date-time-ms") is invalid: only valid for integer or string type, got boolean`},
+		{openapi.Schema{
+			Type:   openapi.TypeInteger,
+			Format: openapi.FormatDateTimeS,
+		}, `format ("date-time-s") is invalid: only valid for string type, got integer`},
 		{openapi.Schema{
 			Type:   openapi.TypeString,
 			Format: openapi.FormatDurationMs,
