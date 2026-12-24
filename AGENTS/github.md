@@ -1,4 +1,5 @@
-# GitHub without the gh CLI
+# GitHub
 
-There is no `gh` CLI. GitHub interactions go through the MCP GitHub tools
-(`mcp__github__*`); load their schemas with `ToolSearch`.
+The `gh` CLI may be missing, or limited to `gh api`. Where the session has MCP
+GitHub tools (`mcp__github__*`), they do the same; load their schemas with
+`ToolSearch`.

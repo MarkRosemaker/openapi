@@ -5,6 +5,7 @@ import (
 	"encoding/json/v2"
 	"fmt"
 	"regexp"
+	"strconv"
 	"strings"
 	"testing"
 
@@ -570,5 +571,25 @@ func TestSchema_NullDefaultOnNullable(t *testing.T) {
 
 	if err := doc.Validate(); err == nil {
 		t.Fatal("a null default on a schema that is not nullable validated")
+	}
+}
+
+// Whole numbers at and beyond the largest int64 are integers too.
+func TestSchema_Validate_LargeIntegers(t *testing.T) {
+	t.Parallel()
+
+	for _, n := range []string{"9223372036854775807", "-9223372036854775808", "18446744073709551615", "1e20"} {
+		limit, err := strconv.ParseFloat(n, 64)
+		if err != nil {
+			t.Fatal(err)
+		}
+
+		s := &openapi.Schema{
+			Type: openapi.TypeInteger, Min: &limit, Max: &limit,
+			Enum: []jsontext.Value{jsontext.Value(n)}, Default: jsontext.Value(n), Example: jsontext.Value(n),
+		}
+		if err := s.Validate(); err != nil {
+			t.Errorf("%s: %v", n, err)
+		}
 	}
 }

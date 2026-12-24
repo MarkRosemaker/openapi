@@ -1,31 +1,43 @@
+```sh
+go get github.com/MarkRosemaker/openapi
+```
+
+This checks a specification, lists its operations, and writes it sorted and indented:
+
 ```go
 package main
 
 import (
-    "fmt"
+	"fmt"
+	"log"
 
-    "github.com/MarkRosemaker/openapi"
+	"github.com/MarkRosemaker/openapi"
 )
 
 func main() {
-    doc, err := openapi.LoadFromFile("path/to/openapi.json") // or openapi.yaml
-    if err != nil {
-        fmt.Println("Error parsing spec:", err)
-        return
-    }
+	if err := tidy("openapi.yaml", "openapi.json"); err != nil {
+		log.Fatal(err)
+	}
+}
 
-    if err := doc.Validate(); err != nil {
-        fmt.Println("Error validating spec:", err)
-        return
-    }
+func tidy(from, to string) error {
+	doc, err := openapi.LoadFromFile(from) // .json, .yaml or .yml
+	if err != nil {
+		return fmt.Errorf("reading the specification: %w", err)
+	}
 
-    // sort keys of each component in alphabetical order
-    doc.Components.SortMaps()
+	if err := doc.Validate(); err != nil {
+		return fmt.Errorf("checking the specification: %w", err)
+	}
 
-	// write an improved version of your spec
-    if err := doc.WriteToFile("path/to/openapi.json"); err != nil {
-        fmt.Println("Error writing to file:", err)
-        return
-    }
+	for path, item := range doc.Paths.ByIndex() {
+		for method, op := range item.Operations {
+			fmt.Println(method, path, op.Summary)
+		}
+	}
+
+	doc.SortMaps() // the paths, the webhooks and the components, by key
+
+	return doc.WriteToFile(to)
 }
 ```
