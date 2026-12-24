@@ -1,25 +1,25 @@
 # cloud.google.com/go v0.123.0
 ## explicit; go 1.24.0
 cloud.google.com/go/civil
-# github.com/MarkRosemaker/errpath v0.0.0-20261224125744-b1f3ebe1573c
+# github.com/MarkRosemaker/errpath v0.0.0-20261224170348-82fae9997d10
 ## explicit; go 1.26
 github.com/MarkRosemaker/errpath
-# github.com/MarkRosemaker/json2yaml v0.0.0-20261224125744-ae8d2431eac3
+# github.com/MarkRosemaker/json2yaml v0.0.0-20261224170349-08f55746f34f
 ## explicit; go 1.27
 github.com/MarkRosemaker/json2yaml
-# github.com/MarkRosemaker/jsonutil v0.0.0-20261224125744-50b71a16e8c4
+# github.com/MarkRosemaker/jsonutil v0.0.0-20261224170348-eaaf429b746f
 ## explicit; go 1.27
 github.com/MarkRosemaker/jsonutil
-# github.com/MarkRosemaker/ordmap v0.0.0-20261224125753-9e2d54092c3d
+# github.com/MarkRosemaker/ordmap v0.0.0-20261224170400-579482e180c3
 ## explicit; go 1.27
 github.com/MarkRosemaker/ordmap
-# github.com/MarkRosemaker/yaml v0.0.0-20261224125753-e4368db3151d
+# github.com/MarkRosemaker/yaml v0.0.0-20261224170401-b74891f1cce4
 ## explicit; go 1.27
 github.com/MarkRosemaker/yaml
-# github.com/MarkRosemaker/yaml2json v0.0.0-20261224125743-1e8352daa304
+# github.com/MarkRosemaker/yaml2json v0.0.0-20261224170350-449d005af9ee
 ## explicit; go 1.27
 github.com/MarkRosemaker/yaml2json
-# github.com/go-api-libs/types v0.0.0-20261224125744-949c1e2e12ae
+# github.com/go-api-libs/types v0.0.0-20261224170348-8f27c686c805
 ## explicit; go 1.27
 github.com/go-api-libs/types
 # gopkg.in/yaml.v3 v3.0.1
