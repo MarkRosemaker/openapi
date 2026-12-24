@@ -73,6 +73,34 @@ func TestLoadFromFile_Error(t *testing.T) {
 	})
 }
 
+// A null in a list is an error, not a crash.
+func TestLoad_NullInList(t *testing.T) {
+	t.Parallel()
+
+	for _, tc := range []struct{ field, err string }{
+		{`"paths":{"/a":{}},"tags":[null]`, `tags[0]: must not be null`},
+		{`"components":{"schemas":{"A":{"allOf":[{},null]}}}`, `components.schemas["A"].allOf[1]: must not be null`},
+		{`"components":{"schemas":{"A":{"prefixItems":[null]}}}`, `components.schemas["A"].prefixItems[0]: must not be null`},
+		{`"paths":{"/a":{"parameters":[null]}}`, `paths["/a"].parameters[0]: must not be null`},
+		{`"paths":{"/a":{"get":{"parameters":[null]}}}`, `paths["/a"].GET.parameters[0]: must not be null`},
+	} {
+		t.Run(tc.err, func(t *testing.T) {
+			t.Parallel()
+
+			doc, err := openapi.LoadFromDataJSON([]byte(
+				`{"openapi":"3.1.0","info":{"title":"t","version":"1"},` + tc.field + `}`,
+			))
+			if err == nil {
+				err = doc.Validate()
+			}
+
+			if err == nil || err.Error() != tc.err {
+				t.Fatalf("got: %v, want: %s", err, tc.err)
+			}
+		})
+	}
+}
+
 func TestLoadFromReader(t *testing.T) {
 	t.Parallel()
 

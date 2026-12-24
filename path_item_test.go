@@ -13,6 +13,7 @@ func TestPathItem_Validate_Error(t *testing.T) {
 		p   openapi.PathItem
 		err string
 	}{
+		{openapi.PathItem{Servers: openapi.Servers{{}}}, `servers[0].url is required`},
 		{openapi.PathItem{
 			Get: &openapi.Operation{Servers: openapi.Servers{{}}},
 		}, `GET.servers[0].url is required`},

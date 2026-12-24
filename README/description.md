@@ -6,8 +6,12 @@ logo:
     width: 500
 ---
 
-Package openapi provides a suite of tools for working with OpenAPI specifications, making it easier to parse, format, manipulate, and generate code from these specs.
+`openapi` is a Go package that reads an [OpenAPI](https://www.openapis.org) specification, the file that describes an
+HTTP API, into Go types, checks it, and writes it back.
 
-Whether you're looking to clean up existing API documentation or integrate API design into your development pipeline, this package is built to streamline your workflow.
+It is for Go programs that work on specifications: to check one before it is published, to clean one up, or to change
+one in code. What it writes stays easy to compare with what it read: paths, schemas and properties keep their order, and
+a field it does not know is kept.
 
-**This package is currently being utilized to format OpenAPI specifications in the [go-api-libs](https://github.com/go-api-libs) project.**
+The [go-api-libs](https://github.com/go-api-libs) project uses it, with [the modules built on it](#the-openapi-family),
+to keep the specifications its Go libraries are generated from.

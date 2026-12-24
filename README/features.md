@@ -1,5 +1,4 @@
-- **Comprehensive parsing** of OpenAPI specifications.
-- **Flexible formatting** options to improve readability and consistency.
-- **Ability to merge and deduplicate** content within specifications.
-- **Programmatic modification** of specifications before marshalling.
-- **Code generation capabilities** based on parsed specifications.
+- **Parsing** of OpenAPI 3.1 in JSON and YAML, and of 3.0 and 3.2 as far as they agree with it, with every reference within the document resolved to what it points to.
+- **Validation** that names the place of an error, as in `paths["/pets"].GET.responses["200"].description is required`. `ValidateStrict` also reports what is allowed but rarely meant, such as a misspelled format.
+- **Formatting** as indented JSON, in the order read or sorted by key.
+- **Changes in code:** the whole specification is plain Go structs and maps, and a map's `Set` adds at the end.
