@@ -7,7 +7,7 @@ require (
 	github.com/MarkRosemaker/jsonutil v0.0.0-20261229204611-a7418da05b23
 	github.com/MarkRosemaker/ordmap v0.0.0-20261229204618-ec630cd2813b
 	github.com/MarkRosemaker/yaml v0.0.0-20261229204641-7d359647a41d
-	github.com/go-api-libs/types v0.0.0-20261225195729-b828d112b072
+	github.com/go-api-libs/types v0.0.0-20261230225118-5eb9f1a13334
 )
 
 require (
