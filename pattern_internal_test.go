@@ -73,3 +73,48 @@ func TestSchema_PatternJSON(t *testing.T) {
 		t.Errorf("got %s, want %s", got, in)
 	}
 }
+
+// TestSchema_PatternUncompiled reads patterns that Go's regexp cannot compile: one that ECMA-262 allows is kept as
+// written and is no pattern of a number, and one that it does not is an error.
+func TestSchema_PatternUncompiled(t *testing.T) {
+	t.Parallel()
+
+	for _, p := range []string{
+		`(?<!a)b`, `a(?=b)`, `^(?!-)[a-z-]{1,63}$`, `(?<=[)])x`, `([a'"]).*\1`, `(?<q>['"])\k<q>`,
+		`^.{1,65536}$`, `(a{100}){100}`, `[^]*`, `[\b]`, `\cJ`, `[\cA-\cZ]`, `^\p{Script=Greek}(?!x)`, `(?!\{2,1\})[{2,1}]`,
+		bs + `u{1F600}`, bs + `u0041{2}(?=b)`,
+	} {
+		in, err := json.Marshal(map[string]string{"pattern": p, "type": "string"}, json.Deterministic(true))
+		if err != nil {
+			t.Fatal(err)
+		}
+
+		var s Schema
+		if err := json.Unmarshal(in, &s, jsonOpts); err != nil {
+			t.Errorf("%s: %v", p, err)
+			continue
+		}
+
+		if err := s.Validate(); err != nil || s.Pattern != nil {
+			t.Errorf("%s: pattern %v, %v", p, s.Pattern, err)
+		}
+
+		out := map[string]string{}
+		if b, err := json.Marshal(&s, jsonOpts); err != nil {
+			t.Errorf("%s: %v", p, err)
+		} else if err := json.Unmarshal(b, &out); err != nil || out["pattern"] != p {
+			t.Errorf("%s: written as %s, %v", p, b, err)
+		}
+
+		s.Type = TypeInteger
+		if err := s.Validate(); err == nil || err.Error() != `pattern is invalid: only valid for string type, got integer` {
+			t.Errorf("%s: of an integer: %v", p, err)
+		}
+	}
+
+	for _, p := range []string{`(ab`, `[a`, `a**`, `(?<!a)(b`, `(?=a)[b`, `(?!a)b{2,1}`, `a{2000,1000}`, `(?!a)[z-a]`, `trailing\`, `*a`} {
+		if err := new(Schema).readPattern(p); err == nil {
+			t.Errorf("%s: no error", p)
+		}
+	}
+}

@@ -21,7 +21,6 @@ var jsonOpts = json.JoinOptions([]json.Options{
 	)),
 	json.WithUnmarshalers(json.JoinUnmarshalers(
 		json.UnmarshalFromFunc(jsonutil.URLUnmarshal),
-		json.UnmarshalFromFunc(patternUnmarshal),
 	)),
 	json.Deterministic(true),  // a map writes its keys sorted, so writing twice gives the same file
 	jsontext.WithIndent("  "), // indent with two spaces

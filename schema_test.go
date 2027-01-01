@@ -3,6 +3,7 @@ package openapi_test
 import (
 	"encoding/json/jsontext"
 	"encoding/json/v2"
+	"errors"
 	"fmt"
 	"regexp"
 	"strconv"
@@ -36,10 +37,37 @@ func TestSchema_UnmarshalTypeArray(t *testing.T) {
 		}
 	}
 
-	// two types other than "null" have no representation, so they fail loudly.
 	var s openapi.Schema
-	if err := json.Unmarshal([]byte(`{"type": ["string", "integer"]}`), &s); err == nil {
-		t.Fatal("expected an error for multiple non-null types")
+	if err := json.Unmarshal([]byte(`{"type": ["string", "integer", "string"]}`), &s); err == nil {
+		t.Fatal("expected an error for a type listed twice")
+	}
+}
+
+// A list of several types is read as an anyOf of one schema per type, each with the keywords of its type.
+func TestSchema_SeveralTypes(t *testing.T) {
+	t.Parallel()
+
+	testRewritten(t, []rewritten{
+		{"two", `{"type": ["string", "integer"], "description": "d"}`, `{"description": "d", "anyOf": [{"type": "string"}, {"type": "integer"}]}`},
+		{"and null", `{"type": ["null", "string", "integer"]}`, `{"anyOf": [{"type": "string"}, {"type": "integer"}, {"type": "null"}]}`},
+		{"x-nullable", `{"type": ["string", "integer"], "x-nullable": true}`, `{"anyOf": [{"type": "string"}, {"type": "integer"}, {"type": "null"}]}`},
+		{"a number includes integers", `{"type": ["integer", "number", "null"], "minimum": 1}`, `{"type": ["number", "null"], "minimum": 1}`},
+		{
+			"keywords",
+			`{"type": ["string", "integer", "array", "object"], "format": "int64", "enum": ["a", 1], "minimum": 1, "pattern": "(?<!a)b", "minLength": 1, "items": {"type": "string"}, "required": ["a"], "properties": {"a": {}}}`,
+			`{"enum": ["a", 1], "anyOf": [{"type": "string", "pattern": "(?<!a)b", "minLength": 1}, {"type": "integer", "format": "int64", "minimum": 1}, {"type": "array", "items": {"type": "string"}}, {"type": "object", "required": ["a"], "properties": {"a": {}}}]}`,
+		},
+		{"beside anyOf", `{"type": ["string", "integer"], "anyOf": [{"minLength": 1}]}`, `{"anyOf": [{"minLength": 1}], "allOf": [{"anyOf": [{"type": "string"}, {"type": "integer"}]}]}`},
+	})
+
+	// a keyword of none of the types is still an error
+	var s openapi.Schema
+	if err := json.Unmarshal([]byte(`{"type": ["string", "integer"], "maxItems": 1, "format": "int64"}`), &s); err != nil {
+		t.Fatal(err)
+	}
+
+	if err := s.Validate(); err == nil || err.Error() != `anyOf[0].maxItems (1) is invalid: only valid for array type, got string` {
+		t.Errorf("got %v", err)
 	}
 }
 
@@ -503,19 +531,32 @@ func TestSchema_Validate_Untyped(t *testing.T) {
 func TestSchema_MigrateXNullable(t *testing.T) {
 	t.Parallel()
 
-	for _, tc := range []struct{ name, in, want string }{
+	testRewritten(t, []rewritten{
 		{"typed", `{"type": "string", "format": "date", "x-nullable": true}`, `{"type": ["string", "null"], "format": "date"}`},
 		{"typed already", `{"type": ["integer", "null"], "x-nullable": true}`, `{"type": ["integer", "null"]}`},
 		{"reference", `{"$ref": "#/components/schemas/Pet", "x-nullable": true}`, `{"anyOf": [{"$ref": "#/components/schemas/Pet"}, {"type": "null"}]}`},
 		{"oneOf", `{"oneOf": [{"type": "string"}, {"type": "integer"}], "x-nullable": true}`, `{"oneOf": [{"type": "string"}, {"type": "integer"}, {"type": "null"}]}`},
 		{"anyOf", `{"anyOf": [{"type": "string"}], "x-nullable": true}`, `{"anyOf": [{"type": "string"}, {"type": "null"}]}`},
+		{"allOf one reference", `{"description": "d", "x-a": 1, "allOf": [{"$ref": "#/components/schemas/Pet"}], "x-nullable": true}`, `{"description": "d", "x-a": 1, "anyOf": [{"$ref": "#/components/schemas/Pet"}, {"type": "null"}]}`},
+		{"allOf several", `{"deprecated": true, "allOf": [{"$ref": "#/components/schemas/Pet"}, {"required": ["a"]}], "x-nullable": true}`, `{"deprecated": true, "anyOf": [{"allOf": [{"$ref": "#/components/schemas/Pet"}, {"required": ["a"]}]}, {"type": "null"}]}`},
+		{"allOf typed", `{"type": "object", "allOf": [{"$ref": "#/components/schemas/Pet"}], "x-nullable": true}`, `{"anyOf": [{"type": "object", "allOf": [{"$ref": "#/components/schemas/Pet"}]}, {"type": "null"}]}`},
+		{"allOf false", `{"allOf": [{"$ref": "#/components/schemas/Pet"}], "x-nullable": false}`, `{"allOf": [{"$ref": "#/components/schemas/Pet"}]}`},
 		{"any type", `{"description": "anything", "x-nullable": true}`, `{"description": "anything"}`},
 		{"the null type", `{"type": "null", "x-nullable": true}`, `{"type": "null"}`},
 		{"false", `{"type": "string", "x-nullable": false}`, `{"type": "string"}`},
 		{"other extensions kept", `{"type": "string", "x-a": 1, "x-nullable": true, "x-b": 2}`, `{"type": ["string", "null"], "x-a": 1, "x-b": 2}`},
 		{"not a boolean", `{"type": "string", "x-nullable": "yes"}`, `{"type": "string", "x-nullable": "yes"}`},
 		{"nested", `{"type": "object", "properties": {"end": {"type": "string", "x-nullable": true}}}`, `{"type": "object", "properties": {"end": {"type": ["string", "null"]}}}`},
-	} {
+	})
+}
+
+// rewritten is a schema that is written back as want.
+type rewritten struct{ name, in, want string }
+
+func testRewritten(t *testing.T, tcs []rewritten) {
+	t.Helper()
+
+	for _, tc := range tcs {
 		t.Run(tc.name, func(t *testing.T) {
 			t.Parallel()
 
@@ -549,6 +590,58 @@ func canonicalJSON(t *testing.T, b []byte) string {
 	}
 
 	return string(v)
+}
+
+// The nullable of OpenAPI 3.0 is read as null being allowed, which makes the document one of 3.1; in one that says it is
+// of 3.1 already, which has no nullable, it is a mistake.
+func TestSchema_Nullable30(t *testing.T) {
+	t.Parallel()
+
+	const doc = `{"openapi": "%s", "info": {"title": "t", "version": "1"}, "paths": {}, "components": {"schemas": {
+		"Parent": {"type": "object", "properties": {"kind": {"type": "string"}}, "required": ["kind"], "discriminator": {"propertyName": "kind"}},
+		"Child": %s}}}`
+
+	for _, tc := range []struct{ in, want, version string }{
+		{
+			`{"allOf": [{"$ref": "#/components/schemas/Parent"}, {"type": "object"}], "nullable": true}`,
+			`{"anyOf": [{"allOf": [{"$ref": "#/components/schemas/Parent"}, {"type": "object"}]}, {"type": "null"}]}`, "3.1.0",
+		},
+		{
+			`{"allOf": [{"$ref": "#/components/schemas/Parent"}], "properties": {"a": {"type": "string", "nullable": true}}}`,
+			`{"allOf": [{"$ref": "#/components/schemas/Parent"}], "properties": {"a": {"type": ["string", "null"]}}}`, "3.1.0",
+		},
+		{
+			`{"allOf": [{"$ref": "#/components/schemas/Parent"}], "nullable": false}`,
+			`{"allOf": [{"$ref": "#/components/schemas/Parent"}]}`, "3.0.3",
+		},
+	} {
+		d, err := openapi.LoadFromData(fmt.Appendf(nil, doc, "3.0.3", tc.in))
+		if err != nil {
+			t.Fatal(err)
+		}
+
+		if err := d.Validate(); err != nil {
+			t.Errorf("%s: %v", tc.in, err)
+		}
+
+		got, err := d.ToJSON()
+		if err != nil {
+			t.Fatal(err)
+		}
+
+		if g, w := canonicalJSON(t, got), canonicalJSON(t, fmt.Appendf(nil, doc, tc.version, tc.want)); g != w {
+			t.Errorf("got  %s\nwant %s", g, w)
+		}
+	}
+
+	d, err := openapi.LoadFromData(fmt.Appendf(nil, doc, "3.1.0", `{"allOf": [{"$ref": "#/components/schemas/Parent"}], "nullable": true}`))
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	if err := d.Validate(); !errors.Is(err, openapi.ErrUnknownField) {
+		t.Errorf("nullable in a document of 3.1: got %v", err)
+	}
 }
 
 // A nullable schema may default to null: an optional value that is absent unless set.

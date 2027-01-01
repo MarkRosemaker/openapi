@@ -31,7 +31,7 @@ type Schema struct {
 	// A short description of the schema.
 	// CommonMark syntax MAY be used for rich text representation.
 	Description string `json:"description,omitempty" yaml:"description,omitempty"`
-	// Specifies the data type of the property.
+	// Specifies the data type of the property. A list of several is read as an AnyOf of one schema per type.
 	Type DataType `json:"type,omitempty" yaml:"type,omitempty"`
 	// Whether null is a valid value too, written as a "type" of [Type, "null"].
 	Nullable bool `json:"-" yaml:"-"`
@@ -70,7 +70,8 @@ type Schema struct {
 	MinLength uint `json:"minLength,omitzero" yaml:"minLength,omitempty"`
 	// The maximum length of the string, in characters.
 	MaxLength *uint `json:"maxLength,omitzero" yaml:"maxLength,omitempty"`
-	// An ECMA-262 regular expression the string must match, compiled with Go's regexp; see pattern.go.
+	// An ECMA-262 regular expression the string must match, compiled with Go's regexp. One Go cannot compile, as with a
+	// lookbehind, leaves this nil and is kept as "pattern" in Extensions; see pattern.go.
 	Pattern *regexp.Regexp `json:"pattern,omitzero" yaml:"pattern,omitempty"`
 	// A list of possible values. Per JSON Schema 2020-12, enum may contain any JSON type.
 	Enum []jsontext.Value `json:"enum,omitzero" yaml:"enum,omitempty"`
@@ -190,7 +191,9 @@ func (s *Schema) validate(extended bool) error {
 		}
 	}
 
-	return validateExtensions(s.Extensions)
+	_, ext, _ := s.uncompiledPattern()
+
+	return validateExtensions(ext)
 }
 
 // keyword is a keyword that applies to one type: its name, whether it is set, and its value, if an error should show it.
@@ -270,10 +273,12 @@ func (s *Schema) validateFormat() error {
 
 // validateString checks the keywords of strings.
 func (s *Schema) validateString() error {
+	_, _, uncompiled := s.uncompiledPattern()
+
 	if err := s.onlyFor(s.allows(TypeString), "string",
 		keyword{"minLength", s.MinLength != 0, nil},
 		keyword{"maxLength", s.MaxLength != nil, nil},
-		keyword{"pattern", s.Pattern != nil, nil},
+		keyword{"pattern", s.Pattern != nil || uncompiled, nil},
 		keyword{"contentMediaType", s.ContentMediaType != "", nil},
 		keyword{"contentEncoding", s.ContentEncoding != "", nil},
 	); err != nil {
@@ -658,6 +663,12 @@ func jsonDisplayValue(v jsontext.Value) any {
 }
 
 func (l *loader) collectSchema(s *Schema, ref ref) {
+	if l.is30 {
+		s.migrateNullable("nullable")
+		// neither is in 3.0, so the document is written as 3.1
+		l.needs31 = l.needs31 || s.Nullable || s.Type == TypeNull
+	}
+
 	l.schemas[ref.String()] = s // collect this schema
 
 	l.collectSchemaList(s.AllOf, append(ref, "allOf"))

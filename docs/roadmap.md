@@ -30,8 +30,7 @@ documents they allow. For each, decide whether it stays, moves to
 ## What 3.0 and 3.2 have of their own
 
 A document of version 3.0 or 3.2 is accepted, but not what only that version
-has: `nullable` and a boolean `exclusiveMinimum` of 3.0, or the `query`
-operation of 3.2.
+has: a boolean `exclusiveMinimum` of 3.0, or the `query` operation of 3.2.
 
 ## Paths with a percent sign
 
