@@ -37,37 +37,10 @@ func TestSchema_UnmarshalTypeArray(t *testing.T) {
 		}
 	}
 
+	// two types other than "null" have no representation, so they fail loudly.
 	var s openapi.Schema
-	if err := json.Unmarshal([]byte(`{"type": ["string", "integer", "string"]}`), &s); err == nil {
-		t.Fatal("expected an error for a type listed twice")
-	}
-}
-
-// A list of several types is read as an anyOf of one schema per type, each with the keywords of its type.
-func TestSchema_SeveralTypes(t *testing.T) {
-	t.Parallel()
-
-	testRewritten(t, []rewritten{
-		{"two", `{"type": ["string", "integer"], "description": "d"}`, `{"description": "d", "anyOf": [{"type": "string"}, {"type": "integer"}]}`},
-		{"and null", `{"type": ["null", "string", "integer"]}`, `{"anyOf": [{"type": "string"}, {"type": "integer"}, {"type": "null"}]}`},
-		{"x-nullable", `{"type": ["string", "integer"], "x-nullable": true}`, `{"anyOf": [{"type": "string"}, {"type": "integer"}, {"type": "null"}]}`},
-		{"a number includes integers", `{"type": ["integer", "number", "null"], "minimum": 1}`, `{"type": ["number", "null"], "minimum": 1}`},
-		{
-			"keywords",
-			`{"type": ["string", "integer", "array", "object"], "format": "int64", "enum": ["a", 1], "minimum": 1, "pattern": "(?<!a)b", "minLength": 1, "items": {"type": "string"}, "required": ["a"], "properties": {"a": {}}}`,
-			`{"enum": ["a", 1], "anyOf": [{"type": "string", "pattern": "(?<!a)b", "minLength": 1}, {"type": "integer", "format": "int64", "minimum": 1}, {"type": "array", "items": {"type": "string"}}, {"type": "object", "required": ["a"], "properties": {"a": {}}}]}`,
-		},
-		{"beside anyOf", `{"type": ["string", "integer"], "anyOf": [{"minLength": 1}]}`, `{"anyOf": [{"minLength": 1}], "allOf": [{"anyOf": [{"type": "string"}, {"type": "integer"}]}]}`},
-	})
-
-	// a keyword of none of the types is still an error
-	var s openapi.Schema
-	if err := json.Unmarshal([]byte(`{"type": ["string", "integer"], "maxItems": 1, "format": "int64"}`), &s); err != nil {
-		t.Fatal(err)
-	}
-
-	if err := s.Validate(); err == nil || err.Error() != `anyOf[0].maxItems (1) is invalid: only valid for array type, got string` {
-		t.Errorf("got %v", err)
+	if err := json.Unmarshal([]byte(`{"type": ["string", "integer"]}`), &s); err == nil {
+		t.Fatal("expected an error for multiple non-null types")
 	}
 }
 
@@ -531,7 +504,7 @@ func TestSchema_Validate_Untyped(t *testing.T) {
 func TestSchema_MigrateXNullable(t *testing.T) {
 	t.Parallel()
 
-	testRewritten(t, []rewritten{
+	for _, tc := range []struct{ name, in, want string }{
 		{"typed", `{"type": "string", "format": "date", "x-nullable": true}`, `{"type": ["string", "null"], "format": "date"}`},
 		{"typed already", `{"type": ["integer", "null"], "x-nullable": true}`, `{"type": ["integer", "null"]}`},
 		{"reference", `{"$ref": "#/components/schemas/Pet", "x-nullable": true}`, `{"anyOf": [{"$ref": "#/components/schemas/Pet"}, {"type": "null"}]}`},
@@ -547,16 +520,7 @@ func TestSchema_MigrateXNullable(t *testing.T) {
 		{"other extensions kept", `{"type": "string", "x-a": 1, "x-nullable": true, "x-b": 2}`, `{"type": ["string", "null"], "x-a": 1, "x-b": 2}`},
 		{"not a boolean", `{"type": "string", "x-nullable": "yes"}`, `{"type": "string", "x-nullable": "yes"}`},
 		{"nested", `{"type": "object", "properties": {"end": {"type": "string", "x-nullable": true}}}`, `{"type": "object", "properties": {"end": {"type": ["string", "null"]}}}`},
-	})
-}
-
-// rewritten is a schema that is written back as want.
-type rewritten struct{ name, in, want string }
-
-func testRewritten(t *testing.T, tcs []rewritten) {
-	t.Helper()
-
-	for _, tc := range tcs {
+	} {
 		t.Run(tc.name, func(t *testing.T) {
 			t.Parallel()
 

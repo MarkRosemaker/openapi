@@ -4,9 +4,7 @@ import (
 	"encoding/json/jsontext"
 	"encoding/json/v2"
 	"errors"
-	"fmt"
 	"reflect"
-	"slices"
 )
 
 // schemaFields is Schema without its methods, so (un)marshaling it doesn't recurse.
@@ -23,22 +21,13 @@ type schemaJSON struct {
 	Ref string `json:"$ref,omitempty"`
 }
 
-// schemaRead is schemaJSON as read: its "pattern" is kept as written, as Go's regexp may not compile it.
-type schemaRead struct {
-	*schemaJSON
-
-	Pattern *string `json:"pattern"`
-}
-
-// schemaType is a schema's "type": a single type, or an array of them. On writing, only Type and Nullable count.
+// schemaType is a schema's "type": a single type, or an array of one type and optionally "null".
 type schemaType struct {
 	Type     DataType
 	Nullable bool
-	// More are the types after the first other than "null", which [Schema.splitTypes] makes alternatives.
-	More []DataType
 }
 
-var errTypeTwice = errors.New("a type must not be listed twice")
+var errMultipleTypes = errors.New(`multiple types other than "null" are not supported`)
 
 func (t *schemaType) UnmarshalJSONFrom(dec *jsontext.Decoder) error {
 	if dec.PeekKind() != jsontext.KindBeginArray {
@@ -52,14 +41,12 @@ func (t *schemaType) UnmarshalJSONFrom(dec *jsontext.Decoder) error {
 
 	*t = schemaType{}
 
-	for i, tp := range types {
+	for _, tp := range types {
 		switch {
-		case slices.Contains(types[:i], tp):
-			return errTypeTwice
 		case tp == TypeNull:
 			t.Nullable = true
 		case t.Type != "":
-			t.More = append(t.More, tp)
+			return errMultipleTypes
 		default:
 			t.Type = tp
 		}
@@ -86,10 +73,9 @@ var (
 	_ json.MarshalerTo     = (*Schema)(nil)
 )
 
-// UnmarshalJSONFrom unmarshals a schema, reading a "type" of [X, "null"] as Type X with Nullable set, and one of several
-// types as an anyOf of them.
+// UnmarshalJSONFrom unmarshals a schema, reading a "type" of [X, "null"] as Type X with Nullable set.
 func (s *Schema) UnmarshalJSONFrom(dec *jsontext.Decoder) error {
-	v := schemaRead{schemaJSON: &schemaJSON{schemaFields: (*schemaFields)(s)}}
+	v := schemaJSON{schemaFields: (*schemaFields)(s)}
 	if err := json.UnmarshalDecode(dec, &v); err != nil {
 		return err
 	}
@@ -102,109 +88,9 @@ func (s *Schema) UnmarshalJSONFrom(dec *jsontext.Decoder) error {
 
 	s.Type, s.Nullable = v.Type.Type, v.Type.Nullable
 
-	s.Pattern = nil
-	if v.Pattern != nil {
-		if err := s.readPattern(*v.Pattern); err != nil {
-			return fmt.Errorf("pattern: %w", err)
-		}
-	}
-
-	if len(v.Type.More) > 0 {
-		s.splitTypes(append([]DataType{s.Type}, v.Type.More...))
-	}
-
 	s.migrateNullable("x-nullable")
 
 	return nil
-}
-
-// splitTypes makes s, of any of types, an anyOf of one schema per type, which says the same: a keyword for instances of
-// one type goes to the schema of that type, and the others stay on s. Where s is nullable, null is one more.
-//
-// See https://json-schema.org/draft/2020-12/json-schema-core#section-7.6.1.
-func (s *Schema) splitTypes(types []DataType) {
-	if slices.Contains(types, TypeNumber) { // which includes every integer
-		types = slices.DeleteFunc(types, func(t DataType) bool { return t == TypeInteger })
-	}
-
-	if len(types) == 1 {
-		s.Type = types[0]
-		return
-	}
-
-	alts := make(SchemaList, 0, len(types)+1)
-	for _, t := range types {
-		alts = append(alts, &Schema{Type: t})
-	}
-
-	s.moveKeywords(alts)
-
-	if s.Nullable {
-		alts = append(alts, &Schema{Type: TypeNull})
-	}
-
-	s.Type, s.Nullable = "", false
-
-	if len(s.AnyOf) > 0 { // both must hold
-		s.AllOf = append(s.AllOf, &Schema{AnyOf: alts})
-		return
-	}
-
-	s.AnyOf = alts
-}
-
-// moveKeywords moves each keyword for instances of one type from s to the schema among alts of that type. One that suits
-// none of them goes to the first, where Validate reports it.
-func (s *Schema) moveKeywords(alts SchemaList) {
-	of := func(types ...DataType) *Schema {
-		if i := slices.IndexFunc(alts, func(a *Schema) bool { return slices.Contains(types, a.Type) }); i >= 0 {
-			return alts[i]
-		}
-
-		return alts[0]
-	}
-
-	n := of(TypeNumber, TypeInteger)
-	n.Min, n.Max, n.ExclusiveMin, n.ExclusiveMax, n.MultipleOf = s.Min, s.Max, s.ExclusiveMin, s.ExclusiveMax, s.MultipleOf
-	s.Min, s.Max, s.ExclusiveMin, s.ExclusiveMax, s.MultipleOf = nil, nil, nil, nil, nil
-
-	str := of(TypeString)
-	str.MinLength, str.MaxLength, str.Pattern = s.MinLength, s.MaxLength, s.Pattern
-	str.ContentMediaType, str.ContentEncoding = s.ContentMediaType, s.ContentEncoding
-	s.MinLength, s.MaxLength, s.Pattern, s.ContentMediaType, s.ContentEncoding = 0, nil, nil, "", ""
-
-	if p, rest, ok := s.uncompiledPattern(); ok {
-		str.setUncompiledPattern(p)
-
-		s.Extensions = rest
-	}
-
-	arr := of(TypeArray)
-	arr.MinItems, arr.MaxItems, arr.UniqueItems, arr.PrefixItems, arr.Items = s.MinItems, s.MaxItems, s.UniqueItems, s.PrefixItems, s.Items
-	s.MinItems, s.MaxItems, s.UniqueItems, s.PrefixItems, s.Items = 0, nil, false, nil, nil
-
-	obj := of(TypeObject)
-	obj.Properties, obj.Required, obj.AdditionalProperties = s.Properties, s.Required, s.AdditionalProperties
-	obj.MaxProperties, obj.PropertyNames = s.MaxProperties, s.PropertyNames
-	s.Properties, s.Required, s.AdditionalProperties, s.MaxProperties, s.PropertyNames = nil, nil, nil, nil, nil
-
-	suited := false
-
-	for _, a := range alts {
-		a.Format = s.Format
-		if a.validateFormat() != nil {
-			a.Format = ""
-			continue
-		}
-
-		suited = true
-	}
-
-	if !suited {
-		alts[0].Format = s.Format
-	}
-
-	s.Format = ""
 }
 
 // migrateNullable turns the boolean keyword name into how JSON Schema 2020-12 allows null: a type of [X, "null"], or

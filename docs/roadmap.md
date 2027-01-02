@@ -32,6 +32,16 @@ documents they allow. For each, decide whether it stays, moves to
 A document of version 3.0 or 3.2 is accepted, but not what only that version
 has: a boolean `exclusiveMinimum` of 3.0, or the `query` operation of 3.2.
 
+## Valid schemas that fail to load
+
+Either stops the whole document from loading:
+
+- a `pattern` Go's regexp cannot compile, such as `(?<!a)b`. GitHub's
+  specification has one, at `components/parameters/pull-request-artifact`.
+  Keeping the text and leaving `Schema.Pattern` nil, without judging it by
+  ECMA-262, would be enough.
+- a `type` of several types besides null, such as `["string", "integer"]`.
+
 ## Paths with a percent sign
 
 `Path.Parse` returns a format string but does not escape a `%` in the path,

@@ -521,11 +521,6 @@
         ],
         "example": null
       },
-      "Lookbehind": {
-        "description": "a pattern of ECMA-262 that Go's regexp cannot compile",
-        "type": "string",
-        "pattern": "(?<!a)b"
-      },
       "Null": {
         "type": "null",
         "enum": [
